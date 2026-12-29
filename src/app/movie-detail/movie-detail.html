@@ -1,1 +1,156 @@
-<p>movie-detail works!</p>
+@if (errorMessage) {
+
+    <div class="alert alert-danger" role="alert">
+
+        {{ errorMessage }}
+
+    </div>
+
+}
+
+@if (movie) {
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h1 class="h5 mb-0">
+                Rental #{{ movie.id }}
+            </h1>
+
+        </div>
+
+        <div class="card-body">
+
+            <h2 class="h5">Movie details</h2>
+
+            <dl class="row">
+
+                <dt class="col-md-3">Title</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.title | lowercase }}
+                </dd>
+
+                <dt class="col-md-3">Director</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.director }}
+                </dd>
+
+                <dt class="col-md-3">Format</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.format }}
+                </dd>
+
+                <dt class="col-md-3">Genre</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.genre }}
+                </dd>
+
+                <dt class="col-md-3">Release year</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.releaseYear }}
+                </dd>
+
+                <dt class="col-md-3">Rental price</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.rentalPrice | currency:'EUR':'symbol':'1.2-2' }}
+                </dd>
+
+                <dt class="col-md-3">Available units</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.availableUnits }}
+                </dd>
+
+                <dt class="col-md-3">Stock status</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.availableUnits | stockStatus }}
+                </dd>
+
+            </dl>
+
+            <hr>
+
+            <h2 class="h5">Customer details</h2>
+
+            <dl class="row mb-0">
+
+                <dt class="col-md-3">Customer ID</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.customerId || '-' }}
+                </dd>
+
+                <dt class="col-md-3">First name</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.customerFirstName || '-' }}
+                </dd>
+
+                <dt class="col-md-3">Last name</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.customerLastName || '-' }}
+                </dd>
+
+                <dt class="col-md-3">Contact number</dt>
+
+                <dd class="col-md-9">
+                    {{ movie.customerContact || '-' }}
+                </dd>
+
+                <dt class="col-md-3">Email</dt>
+
+                <dd class="col-md-9 text-break">
+                    {{ movie.customerEmail || '-' }}
+                </dd>
+
+            </dl>
+
+        </div>
+
+        <div class="card-footer d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-warning"
+                    [routerLink]="['/rentals', movie.id, 'edit']"
+                    [disabled]="!authorisationService.canUpdate() || deleting">
+
+                Update
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger"
+                    (click)="deleteMovie()"
+                    [disabled]="!authorisationService.canDelete() || deleting">
+
+                {{ deleting ? 'Deleting...' : 'Delete' }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+} @else if (!errorMessage) {
+
+    <p>Loading rental...</p>
+
+}
+
+<button type="button"
+        class="btn btn-primary mt-3"
+        (click)="onBackButtonClick()"
+        [disabled]="deleting">
+
+    Back to Rentals
+
+</button>
