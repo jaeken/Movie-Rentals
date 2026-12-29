@@ -1,1 +1,97 @@
-<p>movie-list works!</p>
+<h1 class="h3">Rentals</h1>
+
+@if (errorMessage) {
+
+    <div class="alert alert-danger" role="alert">
+
+        {{ errorMessage }}
+
+    </div>
+
+}
+
+@if (loading) {
+
+    <p>Loading rentals...</p>
+
+} @else if (movies.length > 0) {
+
+    <div class="table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Customer ID</th>
+                    <th>Last name</th>
+                    <th>Format</th>
+                    <th>Genre</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @for (movie of movies; track movie.id) {
+
+                    <tr>
+
+                        <td>{{ movie.id }}</td>
+
+                        <td>{{ movie.customerId || '—' }}</td>
+
+                        <td>{{ movie.customerLastName || '—' }}</td>
+
+                        <td>{{ movie.format }}</td>
+
+                        <td>{{ movie.genre }}</td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <button class="btn btn-primary btn-sm"
+                                        [routerLink]="['/rentals', movie.id]">
+
+                                    View
+
+                                </button>
+
+                                <button class="btn btn-warning btn-sm"
+                                        [routerLink]="['/rentals', movie.id, 'edit']"
+                                        [disabled]="!authorisationService.canUpdate()">
+
+                                    Update
+
+                                </button>
+
+                                <button class="btn btn-danger btn-sm"
+                                        (click)="deleteMovie(movie)"
+                                        [disabled]="!authorisationService.canDelete()">
+
+                                    Delete
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+} @else if (!errorMessage) {
+
+    <p>No rentals available.</p>
+
+}
