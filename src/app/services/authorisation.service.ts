@@ -1,8 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
-export const apiUrl = 'http://localhost:3000/api';
+export const apiUrl = isDevMode()
+    ? 'http://localhost:3000/api'
+    : 'https://jaeken-movie-rentals-api.onrender.com/api';
 
 export interface LoginResponse {
     id: number;
