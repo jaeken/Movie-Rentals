@@ -40,5 +40,20 @@ export class MovieAddUpdate {
         this._customerContact = customerContact;
         this._customerEmail = customerEmail;
     }
-
+public toJSON() {
+    return {
+        title: this._title,
+        director: this._director,
+        format: this._format,
+        genre: this._genre,
+        releaseYear: this._releaseYear,
+        rentalPrice: this._rentalPrice,
+        availableUnits: this._availableUnits,
+        customerId: this._customerId,
+        customerFirstName: this._customerFirstName,
+        customerLastName: this._customerLastName,
+        customerContact: this._customerContact,
+        customerEmail: this._customerEmail
+    };
+}
 }
