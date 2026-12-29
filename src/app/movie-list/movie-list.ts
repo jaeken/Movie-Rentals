@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Movie } from '../dto/movie.dto';
+import { MovieExportService } from '../services/movie-export.service';
 import { MovieService } from '../services/movie.service';
 import { AuthorisationService } from '../services/authorisation.service';
 
@@ -19,7 +20,10 @@ export class MovieList implements OnInit {
 
     errorMessage: string = '';
 
+    exporting: boolean = false;
+
     constructor(
+        private movieExportService: MovieExportService,
         private movieService: MovieService,
         public authorisationService: AuthorisationService
     ) {}
@@ -58,6 +62,28 @@ export class MovieList implements OnInit {
 
         });
 
+    }
+
+    async exportMovies(format: 'excel' | 'pdf'): Promise<void> {
+        if (this.exporting || this.loading || this.movies.length === 0) {
+            return;
+        }
+
+        this.exporting = true;
+        this.errorMessage = '';
+
+        try {
+            if (format === 'excel') {
+                await this.movieExportService.exportExcel(this.movies);
+            } else {
+                await this.movieExportService.exportPdf(this.movies);
+            }
+        } catch (error) {
+            this.errorMessage = 'Could not export the rentals. Please try again.';
+            console.error(error);
+        } finally {
+            this.exporting = false;
+        }
     }
 
     deleteMovie(movie: Movie): void {
