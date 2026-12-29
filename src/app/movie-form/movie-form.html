@@ -1,1 +1,155 @@
-<p>movie-form works!</p>
+<div class="card">
+    <div class="card-header">
+        <h1 class="h5 mb-0">{{ id ? 'Update rental' : 'Add rental' }}</h1>
+    </div>
+
+    <div class="card-body">
+        @if (errorMessage) {
+            <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+        }
+
+        @if (ready) {
+            <form novalidate [formGroup]="movieForm" (ngSubmit)="submitForm()">
+                <fieldset [disabled]="isSubmitting" class="row g-3">
+                    <legend class="h5">Movie details</legend>
+
+                    <div class="col-md-6">
+                        <label for="title" class="form-label">Movie title</label>
+                        <input id="title" type="text"
+                               class="form-control" formControlName="title">
+                        @if (shouldProcessControlValidationMessages('title')) {
+                            <div class="text-danger">Enter a movie title.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="director" class="form-label">Director</label>
+                        <input id="director" type="text"
+                               class="form-control" formControlName="director">
+                        @if (shouldProcessControlValidationMessages('director')) {
+                            <div class="text-danger">Enter the director.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="format" class="form-label">Format</label>
+                        <select id="format" class="form-select" formControlName="format">
+                            <option value="">Choose a format</option>
+                            @for (item of formats; track item) {
+                                <option [value]="item">{{ item }}</option>
+                            }
+                        </select>
+                        @if (shouldProcessControlValidationMessages('format')) {
+                            <div class="text-danger">Choose a format.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="genre" class="form-label">Genre</label>
+                        <select id="genre" class="form-select" formControlName="genre">
+                            <option value="">Choose a genre</option>
+                            @for (item of genres; track item) {
+                                <option [value]="item">{{ item }}</option>
+                            }
+                        </select>
+                        @if (shouldProcessControlValidationMessages('genre')) {
+                            <div class="text-danger">Choose a genre.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="releaseYear" class="form-label">Release year</label>
+                        <input id="releaseYear" type="number"
+                               class="form-control" formControlName="releaseYear">
+                        @if (shouldProcessControlValidationMessages('releaseYear')) {
+                            <div class="text-danger">Enter a non-negative whole year.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="rentalPrice" class="form-label">Rental price (€)</label>
+                        <input id="rentalPrice" type="number" step="0.01"
+                               class="form-control" formControlName="rentalPrice">
+                        @if (shouldProcessControlValidationMessages('rentalPrice')) {
+                            <div class="text-danger">Enter a price of zero or more.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="availableUnits" class="form-label">Available copies / licences</label>
+                        <input id="availableUnits" type="number"
+                               class="form-control" formControlName="availableUnits">
+                        @if (shouldProcessControlValidationMessages('availableUnits')) {
+                            <div class="text-danger">Enter a whole number of zero or more.</div>
+                        }
+                    </div>
+
+                </fieldset>
+
+                <fieldset [disabled]="isSubmitting" class="row g-3 mt-2">
+                    <legend class="h5">Customer details</legend>
+
+                    <div class="col-md-6">
+                        <label for="customerId" class="form-label">Customer ID</label>
+                        <input id="customerId" type="text"
+                               class="form-control" formControlName="customerId">
+                        @if (shouldProcessControlValidationMessages('customerId')) {
+                            <div class="text-danger">
+                                @if (movieForm.get('customerId')!.hasError('required')) {
+                                    Customer ID is required.
+                                } @else if (movieForm.get('customerId')!.hasError('invalidCustomerId')) {
+                                    Enter digits followed by one letter, e.g. 1234567M.
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="customerFirstName" class="form-label">First name</label>
+                        <input id="customerFirstName" type="text"
+                               class="form-control" formControlName="customerFirstName">
+                        @if (shouldProcessControlValidationMessages('customerFirstName')) {
+                            <div class="text-danger">Enter the first name.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="customerLastName" class="form-label">Last name</label>
+                        <input id="customerLastName" type="text"
+                               class="form-control" formControlName="customerLastName">
+                        @if (shouldProcessControlValidationMessages('customerLastName')) {
+                            <div class="text-danger">Enter the last name.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="customerContact" class="form-label">Contact number</label>
+                        <input id="customerContact" type="tel" inputmode="numeric"
+                               class="form-control" formControlName="customerContact">
+                        @if (shouldProcessControlValidationMessages('customerContact')) {
+                            <div class="text-danger">Enter at least eight digits without spaces.</div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="customerEmail" class="form-label">Customer email</label>
+                        <input id="customerEmail" type="email"
+                               class="form-control" formControlName="customerEmail">
+                        @if (shouldProcessControlValidationMessages('customerEmail')) {
+                            <div class="text-danger">Enter a valid email address.</div>
+                        }
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary mt-3 me-2"
+                        [disabled]="movieForm.invalid || isSubmitting">
+                    {{ isSubmitting ? 'Saving...' : (id ? 'Update' : 'Add') }}
+                </button>
+            </form>
+        } @else if (!errorMessage) {
+            <p>Loading form...</p>
+        }
+
+        <a routerLink="/rentals" class="btn btn-outline-secondary mt-2">Back to Rentals</a>
+    </div>
+</div>
