@@ -1,1 +1,62 @@
-<p>header works!</p>
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            {{ title }}
+        </span>
+
+        <ul class="navbar-nav flex-row align-items-center gap-3">
+
+            @if (authorisationService.isLoggedIn()) {
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            type="button"
+                            (click)="onLogoutClick()">
+
+                        Logout ({{ authorisationService.getRole() }})
+
+                    </button>
+                </li>
+
+            } @else {
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       routerLink="/login"
+                       routerLinkActive="active">
+
+                        Login
+
+                    </a>
+                </li>
+
+            }
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        type="button"
+                        routerLink="/rentals"
+                        routerLinkActive="active"
+                        [disabled]="!authorisationService.isLoggedIn()">
+
+                    Rentals
+
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        type="button"
+                        routerLink="/add"
+                        routerLinkActive="active"
+                        [disabled]="!authorisationService.isLoggedIn()">
+
+                    Add records
+
+                </button>
+            </li>
+
+        </ul>
+    </div>
+</nav>
